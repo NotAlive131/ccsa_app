@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Immediate production-safe fallback from test mode:
+    // require Firebase Auth for every client read/write.
+    //
+    // This keeps the current app working because it already relies on
+    // signed-in users, while preventing public access once test mode expires.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    match /{document=**} {
+      allow read, write: if isSignedIn();
+    }
+  }
+}
